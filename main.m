@@ -11929,15 +11929,30 @@ static BOOL wq_ios_supported(void)
 static UIViewController *wq_make_root_view_controller(void)
 {
     if (!wq_ios_supported()) return [WQUnsupportedViewController new];
-    // The Island app uses a SwiftUI dashboard. Keep the original WQ Files
-    // controllers compiled as a fallback so file-access code remains intact.
+
+    // ISLANDCORE always launches into its dedicated dashboard. The legacy
+    // file-management controllers remain compiled for retained core services,
+    // but are no longer used as a fallback home screen.
     Class islandController = NSClassFromString(@"IslandDashboardController");
     if (islandController && [islandController isSubclassOfClass:UIViewController.class]) {
         UIViewController *dashboard = [[islandController alloc] init];
         if (dashboard) return dashboard;
     }
-    if (wq_prism_enabled()) return [WQPrismTabController new];
-    return [[WQNavigationController alloc] initWithRootViewController:[WQRootViewController new]];
+
+    UIViewController *unavailable = [UIViewController new];
+    unavailable.view.backgroundColor = UIColor.systemBackgroundColor;
+    UILabel *message = [UILabel new];
+    message.text = @"ISLANDCORE 界面加载失败，请重新构建应用。";
+    message.textAlignment = NSTextAlignmentCenter;
+    message.numberOfLines = 0;
+    message.translatesAutoresizingMaskIntoConstraints = NO;
+    [unavailable.view addSubview:message];
+    [NSLayoutConstraint activateConstraints:@[
+        [message.leadingAnchor constraintEqualToAnchor:unavailable.view.safeAreaLayoutGuide.leadingAnchor constant:24],
+        [message.trailingAnchor constraintEqualToAnchor:unavailable.view.safeAreaLayoutGuide.trailingAnchor constant:-24],
+        [message.centerYAnchor constraintEqualToAnchor:unavailable.view.centerYAnchor]
+    ]];
+    return unavailable;
 }
 
 static UIViewController *wq_top_view_controller(void);
