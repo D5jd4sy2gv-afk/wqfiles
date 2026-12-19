@@ -11929,6 +11929,13 @@ static BOOL wq_ios_supported(void)
 static UIViewController *wq_make_root_view_controller(void)
 {
     if (!wq_ios_supported()) return [WQUnsupportedViewController new];
+    // The Island app uses a SwiftUI dashboard. Keep the original WQ Files
+    // controllers compiled as a fallback so file-access code remains intact.
+    Class islandController = NSClassFromString(@"IslandDashboardController");
+    if (islandController && [islandController isSubclassOfClass:UIViewController.class]) {
+        UIViewController *dashboard = [[islandController alloc] init];
+        if (dashboard) return dashboard;
+    }
     if (wq_prism_enabled()) return [WQPrismTabController new];
     return [[WQNavigationController alloc] initWithRootViewController:[WQRootViewController new]];
 }
