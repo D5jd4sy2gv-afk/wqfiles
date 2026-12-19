@@ -1,8 +1,8 @@
 {
-  "name": "灵动岛",
+  "name": "ISLANDCORE",
   "identifier": "cz.kolbi.wqfiles.source",
   "subtitle": "iPhone 灵动岛布局与设备配置工具",
-  "description": "灵动岛 iOS 应用的安装源。提供设备识别、布局配置与安全备份功能。",
+  "description": "ISLANDCORE iOS 应用的安装源。提供设备识别、布局配置与安全备份功能。",
   "iconURL": "https://raw.githubusercontent.com/kolbicz/WQFiles/main/icons/AppIcon1024.png",
   "website": "https://github.com/D5jd4sy2gv-afk/wqfiles",
   "tintColor": "#1E8FC7",
@@ -11,11 +11,11 @@
   ],
   "apps": [
     {
-      "name": "灵动岛",
+      "name": "ISLANDCORE",
       "bundleIdentifier": "cz.kolbi.wqfiles",
-      "developerName": "灵动岛项目",
+      "developerName": "ISLANDCORE",
       "subtitle": "iPhone 设备识别、灵动岛布局与安全配置",
-      "localizedDescription": "灵动岛是一款 iPhone 设备信息与布局配置工具。\n\n• 自动识别设备型号、系统版本和屏幕分辨率\n• 查看灵动岛硬件形态与布局配置选项\n• 检查应用自身目录读写状态并执行回读校验\n• 提供配置检查、安全备份与恢复基础界面\n\n应用沙盒权限不等于系统级写入权限。未获得真实授权和验证前，不会宣称系统配置已修改。",
+      "localizedDescription": "ISLANDCORE 是一款 iPhone 设备信息与布局配置工具。\n\n• 自动识别设备型号、系统版本和屏幕分辨率\n• 查看灵动岛硬件形态与布局配置选项\n• 检查应用自身目录读写状态并执行回读校验\n• 提供配置检查、安全备份与恢复基础界面\n\n应用沙盒权限不等于系统级写入权限。未获得真实授权和验证前，不会宣称系统配置已修改。",
       "iconURL": "https://raw.githubusercontent.com/kolbicz/WQFiles/main/icons/AppIcon1024.png",
       "tintColor": "#1E8FC7",
       "category": "utilities",
