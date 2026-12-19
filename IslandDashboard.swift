@@ -1,6 +1,6 @@
 //
 //  IslandDashboard.swift
-//  灵动岛 — SwiftUI home screen embedded in the WQ Files application.
+//  灵动岛 — 中文配置主界面。
 //  Based on the FullIslandPro interface concepts; GPL-3.0-or-later.
 //
 
@@ -125,7 +125,7 @@ struct IslandDashboardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("FULL ISLAND")
+                    Text("灵动岛")
                         .font(.caption.weight(.bold))
                         .tracking(2)
                         .foregroundStyle(.white.opacity(0.75))
@@ -228,7 +228,7 @@ struct IslandDashboardView: View {
     }
 
     private var footer: some View {
-        Text("灵动岛 · 基于 WQ Files 修改。系统访问范围取决于 iOS 版本、签名和实际授权；应用沙盒权限不等于系统级权限。")
+        Text("灵动岛配置中心 · 设备信息、布局管理与安全备份。系统访问范围以实际授权和检测结果为准。")
             .font(.caption2)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
