@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds LingDongDao.ipa (arm64, ad-hoc signed with the App Group entitlement;
+# Builds ISLANDCORE.ipa (arm64, ad-hoc signed with the App Group entitlement;
 # re-sign with your sideloading tool, keeping an App Group).
 # The app policy is iOS 15.0 or later; the SDK version is intentionally not the
 # deployment target. Set LINGDONGDAO_FINAL_IPA to override the publication path.
