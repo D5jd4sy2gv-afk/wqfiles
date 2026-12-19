@@ -102,7 +102,8 @@ private final class IslandBackupStore {
         try fm.copyItem(at: documents, to: docsCopy)
         try fm.copyItem(at: config, to: configCopy)
         let files = (try? fm.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey]))?
-            .compactMap { $0 as? URL }.filter { $0.lastPathComponent != "record.json" } ?? []
+            .compactMap { $0 as? URL }
+            .filter { $0.lastPathComponent != "record.json" && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true } ?? []
         var entries: [String] = []
         for file in files.sorted(by: { $0.path < $1.path }) {
             let data = try Data(contentsOf: file)
@@ -126,7 +127,8 @@ private final class IslandBackupStore {
             throw IslandBackupError.invalidManifest
         }
         let files = (try? fm.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey]))?
-            .compactMap { $0 as? URL }.filter { $0.lastPathComponent != "record.json" } ?? []
+            .compactMap { $0 as? URL }
+            .filter { $0.lastPathComponent != "record.json" && (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true } ?? []
         var entries: [String] = []
         for file in files.sorted(by: { $0.path < $1.path }) {
             let data = try Data(contentsOf: file)
@@ -144,16 +146,22 @@ private final class IslandBackupStore {
         let stagedConfig = stage.appendingPathComponent("Configuration", isDirectory: true)
         try fm.copyItem(at: docsSource, to: stagedDocs)
         try fm.copyItem(at: configSource, to: stagedConfig)
-        try replaceDirectory(at: documents, with: stagedDocs)
-        try replaceDirectory(at: config, with: stagedConfig)
-    }
-
-    private func replaceDirectory(at destination: URL, with source: URL) throws {
-        let parent = destination.deletingLastPathComponent()
-        let incoming = parent.appendingPathComponent("ISLANDCORE-Restore-\(UUID().uuidString)")
-        try fm.copyItem(at: source, to: incoming)
-        if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-        try fm.moveItem(at: incoming, to: destination)
+        let rollback = stage.appendingPathComponent("PreviousState", isDirectory: true)
+        try fm.createDirectory(at: rollback, withIntermediateDirectories: true)
+        let oldDocs = rollback.appendingPathComponent("Documents", isDirectory: true)
+        let oldConfig = rollback.appendingPathComponent("Configuration", isDirectory: true)
+        try fm.moveItem(at: documents, to: oldDocs)
+        do {
+            try fm.moveItem(at: config, to: oldConfig)
+            try fm.moveItem(at: stagedDocs, to: documents)
+            try fm.moveItem(at: stagedConfig, to: config)
+        } catch {
+            if fm.fileExists(atPath: documents.path) { try? fm.removeItem(at: documents) }
+            if fm.fileExists(atPath: config.path) { try? fm.removeItem(at: config) }
+            if fm.fileExists(atPath: oldDocs.path) { try? fm.moveItem(at: oldDocs, to: documents) }
+            if fm.fileExists(atPath: oldConfig.path) { try? fm.moveItem(at: oldConfig, to: config) }
+            throw error
+        }
     }
 }
 
