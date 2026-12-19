@@ -16,7 +16,7 @@ MINIMUM_IOS_VERSION=15.0
 # after linking; the code is the same, and iOS 15 to 18 don't read the stamp.
 # A real Xcode 27.1 or later needs no stamp.
 MINIMUM_SDK_STAMP=27.1
-FINAL_IPA=${LINGDONGDAO_FINAL_IPA:-LingDongDao.ipa}
+FINAL_IPA=${ISLANDCORE_FINAL_IPA:-ISLANDCORE.ipa}
 
 # Publish only after the host regression suite passes. The packaged artifact
 # still needs device validation, but this prevents a known-broken source tree
