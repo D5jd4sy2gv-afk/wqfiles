@@ -90,7 +90,7 @@ private final class IslandDashboardModel: ObservableObject {
     }
 }
 
-private struct IslandDashboardView: View {
+struct IslandDashboardView: View {
     @StateObject private var model = IslandDashboardModel()
     private let accent = Color(red: 0.48, green: 0.30, blue: 0.95)
 
@@ -200,7 +200,7 @@ private struct IslandDashboardView: View {
                 Spacer()
                 Text(model.accessStatus)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(model.accessStatus == "应用沙盒可读写" ? .green : .secondary)
+                    .foregroundColor(model.accessStatus == "应用沙盒可读写" ? .green : .secondary)
             }
             Text(model.accessDetail).font(.caption).foregroundStyle(.secondary)
             Button {
@@ -291,7 +291,7 @@ private extension View {
 
 @objc(IslandDashboardController)
 public final class IslandDashboardController: UIHostingController<IslandDashboardView> {
-    @objc public init() {
+    @objc init() {
         super.init(rootView: IslandDashboardView())
     }
 
