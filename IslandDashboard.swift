@@ -290,7 +290,7 @@ private extension View {
 }
 
 @objc(IslandDashboardController)
-public final class IslandDashboardController: UIHostingController<IslandDashboardView> {
+final class IslandDashboardController: UIHostingController<IslandDashboardView> {
     @objc init() {
         super.init(rootView: IslandDashboardView())
     }
