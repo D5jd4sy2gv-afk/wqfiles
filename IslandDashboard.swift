@@ -92,33 +92,123 @@ private final class IslandDashboardModel: ObservableObject {
 
 struct IslandDashboardView: View {
     @StateObject private var model = IslandDashboardModel()
+    @State private var selectedPage = 0
     private let accent = Color(red: 0.48, green: 0.30, blue: 0.95)
 
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 16) {
-                    hero
-                    deviceCard
-                    layoutCard
-                    accessCard
-                    backupCard
-                    footer
-                }
-                .padding(16)
+        VStack(spacing: 0) {
+            TabView(selection: $selectedPage) {
+                changePage.tag(0)
+                backupPage.tag(1)
+                settingsPage.tag(2)
             }
-            .background(Color(.systemGroupedBackground).ignoresSafeArea())
-            .navigationTitle("灵动岛")
-            .navigationBarTitleDisplayMode(.inline)
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+
+            HStack(spacing: 5) {
+                pageButton("更改", index: 0)
+                pageButton("备份", index: 1)
+                pageButton("应用设置", index: 2)
+            }
+            .padding(5)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1))
+            .padding(.horizontal, 28)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .tint(accent)
-        .sheet(isPresented: $model.showProfilePicker) { profilePicker }
+        .confirmationDialog("布局方案", isPresented: $model.showProfilePicker, titleVisibility: .visible) {
+            ForEach(IslandProfile.allCases) { profile in
+                Button(profile.rawValue) { model.selectedProfile = profile }
+            }
+            Button("取消", role: .cancel) {}
+        }
         .alert("系统配置写入尚未接通", isPresented: $model.showWriteNotice) {
             Button("知道了", role: .cancel) {}
         } message: {
-            Text("当前版本已接入设备识别和应用沙盒检测，但尚无经过验证的系统显示配置写入接口。为避免损坏系统文件，不会伪报启用成功，也不会尝试修改受保护的系统目录。")
+            Text("当前版本已接入设备识别和应用沙盒检测，但尚无经过验证的系统显示配置写入接口。不会伪报启用成功，也不会尝试修改受保护的系统目录。")
         }
+    }
+
+    private var changePage: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                deviceCard
+                layoutCard
+                accessCard
+            }
+            .padding(16)
+            .padding(.top, 12)
+        }
+    }
+
+    private var backupPage: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                backupCard
+            }
+            .padding(16)
+            .padding(.top, 12)
+        }
+    }
+
+    private var settingsPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("ISLANDCORE").font(.title2.bold())
+                    Text("应用设置").font(.subheadline).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .islandCard()
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("设备信息刷新").font(.headline)
+                    Button {
+                        model.refreshDevice()
+                    } label: {
+                        Label("重新识别设备", systemImage: "arrow.clockwise")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Text("当前显示的分辨率来自设备屏幕报告值，不代表已修改系统分辨率。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .islandCard()
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("权限说明").font(.headline)
+                    Text("应用沙盒读写检测只验证应用自身临时目录。它不代表获得系统目录访问或写入权限。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .islandCard()
+            }
+            .padding(16)
+            .padding(.top, 12)
+        }
+    }
+
+    private func pageButton(_ title: String, index: Int) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { selectedPage = index }
+        } label: {
+            Text(title)
+                .font(.system(size: 14, weight: selectedPage == index ? .semibold : .medium))
+                .foregroundStyle(selectedPage == index ? Color.primary : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background {
+                    if selectedPage == index {
+                        Capsule().fill(.ultraThinMaterial)
+                            .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private var hero: some View {
@@ -228,7 +318,7 @@ struct IslandDashboardView: View {
     }
 
     private var footer: some View {
-        Text("灵动岛配置中心 · 设备信息、布局管理与安全备份。系统访问范围以实际授权和检测结果为准。")
+        Text("ISLANDCORE · 设备信息、布局管理与安全备份。系统访问范围以实际授权和检测结果为准。")
             .font(.caption2)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
