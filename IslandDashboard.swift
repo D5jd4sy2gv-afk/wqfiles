@@ -57,6 +57,32 @@ private enum IslandBackupError: LocalizedError {
 
 // 只处理本应用自己的 Documents 与 ISLANDCORE/Configuration。
 // 不访问其他 App 容器、系统目录或系统标识符。
+private enum SystemAccessError: Error {
+    case implementationNotProvided
+}
+
+private struct SystemAccessReport {
+    let title: String
+    let detail: String
+}
+
+private protocol SystemAccessProviding {
+    func inspect() -> SystemAccessReport
+    func apply(_ profile: IslandProfile) throws
+}
+
+// Explicit placeholder: no system-level read/write and no false success state.
+private struct UnavailableSystemAccessProvider: SystemAccessProviding {
+    func inspect() -> SystemAccessReport {
+        SystemAccessReport(title: "系统级接口未接入",
+                           detail: "当前只支持保存应用内布局偏好；未执行系统配置修改。")
+    }
+
+    func apply(_ profile: IslandProfile) throws {
+        throw SystemAccessError.implementationNotProvided
+    }
+}
+
 private final class IslandBackupStore {
     private let fm = FileManager.default
     private var support: URL {
@@ -182,6 +208,8 @@ private final class IslandDashboardModel: ObservableObject {
     @Published var noticeMessage = ""
     @Published var showNotice = false
     private let backupStore = IslandBackupStore()
+    private let systemAccessProvider: SystemAccessProviding = UnavailableSystemAccessProvider()
+    var systemAccessReport: SystemAccessReport { systemAccessProvider.inspect() }
 
     init() {
         selectedProfile = backupStore.loadConfiguration().selectedProfile
@@ -480,6 +508,9 @@ struct IslandDashboardView: View {
                     .foregroundStyle(model.accessStatus == "应用沙盒可读写" ? .green : .secondary)
             }
             Text(model.accessDetail).font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Text(model.systemAccessReport.title).font(.subheadline.weight(.semibold))
+            Text(model.systemAccessReport.detail).font(.caption).foregroundStyle(.secondary)
             Button { model.checkLocalAccess() } label: {
                 Label("检测应用沙盒读写", systemImage: "checkmark.shield").frame(maxWidth: .infinity)
             }
