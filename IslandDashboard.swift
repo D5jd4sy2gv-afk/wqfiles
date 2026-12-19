@@ -150,8 +150,8 @@ private final class IslandBackupStore {
         try fm.createDirectory(at: rollback, withIntermediateDirectories: true)
         let oldDocs = rollback.appendingPathComponent("Documents", isDirectory: true)
         let oldConfig = rollback.appendingPathComponent("Configuration", isDirectory: true)
-        try fm.moveItem(at: documents, to: oldDocs)
         do {
+            try fm.moveItem(at: documents, to: oldDocs)
             try fm.moveItem(at: config, to: oldConfig)
             try fm.moveItem(at: stagedDocs, to: documents)
             try fm.moveItem(at: stagedConfig, to: config)
