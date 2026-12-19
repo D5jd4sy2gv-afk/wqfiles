@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds WQFiles.ipa (arm64, ad-hoc signed with the App Group entitlement;
+# Builds LingDongDao.ipa (arm64, ad-hoc signed with the App Group entitlement;
 # re-sign with your sideloading tool, keeping an App Group).
 # The app policy is iOS 15.0 or later; the SDK version is intentionally not the
-# deployment target. Set WQFILES_FINAL_IPA to override the publication path.
+# deployment target. Set LINGDONGDAO_FINAL_IPA to override the publication path.
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -16,7 +16,7 @@ MINIMUM_IOS_VERSION=15.0
 # after linking; the code is the same, and iOS 15 to 18 don't read the stamp.
 # A real Xcode 27.1 or later needs no stamp.
 MINIMUM_SDK_STAMP=27.1
-FINAL_IPA=${WQFILES_FINAL_IPA:-WQFiles.ipa}
+FINAL_IPA=${WQFILES_FINAL_IPA:-LingDongDao.ipa}
 
 # Publish only after the host regression suite passes. The packaged artifact
 # still needs device validation, but this prevents a known-broken source tree
