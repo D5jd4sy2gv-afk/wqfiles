@@ -182,10 +182,14 @@ private final class IslandBackupStore {
             try fm.moveItem(at: stagedDocs, to: documents)
             try fm.moveItem(at: stagedConfig, to: config)
         } catch {
-            if fm.fileExists(atPath: documents.path) { try? fm.removeItem(at: documents) }
-            if fm.fileExists(atPath: config.path) { try? fm.removeItem(at: config) }
-            if fm.fileExists(atPath: oldDocs.path) { try? fm.moveItem(at: oldDocs, to: documents) }
-            if fm.fileExists(atPath: oldConfig.path) { try? fm.moveItem(at: oldConfig, to: config) }
+            if fm.fileExists(atPath: oldDocs.path) {
+                if fm.fileExists(atPath: documents.path) { try? fm.removeItem(at: documents) }
+                try? fm.moveItem(at: oldDocs, to: documents)
+            }
+            if fm.fileExists(atPath: oldConfig.path) {
+                if fm.fileExists(atPath: config.path) { try? fm.removeItem(at: config) }
+                try? fm.moveItem(at: oldConfig, to: config)
+            }
             throw error
         }
     }
