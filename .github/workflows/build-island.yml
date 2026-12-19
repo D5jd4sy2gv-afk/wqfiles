@@ -1,0 +1,37 @@
+name: Build 灵动岛 IPA
+
+on:
+  push:
+    branches:
+      - island-app-rework
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: island-app-rework
+
+      - name: Show Xcode and SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build and validate IPA
+        run: |
+          bash build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Island-IPA
+          path: WQFiles.ipa
+          if-no-files-found: error
+          retention-days: 14
