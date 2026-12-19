@@ -94,7 +94,7 @@ private final class IslandBackupStore {
         try fm.createDirectory(at: backups, withIntermediateDirectories: true)
         try fm.createDirectory(at: config, withIntermediateDirectories: true)
         let id = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-            + "-" + UUID().uuidString.prefix(8)
+            + "-" + String(UUID().uuidString.prefix(8))
         let folder = backups.appendingPathComponent(id, isDirectory: true)
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         let docsCopy = folder.appendingPathComponent("Documents", isDirectory: true)
@@ -123,6 +123,18 @@ private final class IslandBackupStore {
         let docsSource = folder.appendingPathComponent("Documents", isDirectory: true)
         let configSource = folder.appendingPathComponent("Configuration", isDirectory: true)
         guard fm.fileExists(atPath: docsSource.path), fm.fileExists(atPath: configSource.path) else {
+            throw IslandBackupError.invalidManifest
+        }
+        let files = (try? fm.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey]))?
+            .compactMap { $0 as? URL }.filter { $0.lastPathComponent != "record.json" } ?? []
+        var entries: [String] = []
+        for file in files.sorted(by: { $0.path < $1.path }) {
+            let data = try Data(contentsOf: file)
+            entries.append("\(file.lastPathComponent):\(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())")
+        }
+        let actualDigest = SHA256.hash(data: Data(entries.joined(separator: "\n").utf8))
+            .map { String(format: "%02x", $0) }.joined()
+        guard actualDigest == record.digest, files.count == record.fileCount else {
             throw IslandBackupError.invalidManifest
         }
         let stage = appRoot.appendingPathComponent("RestoreStage-\(UUID().uuidString)", isDirectory: true)
@@ -347,8 +359,13 @@ struct IslandDashboardView: View {
                         Button("刷新") { model.refreshBackups() }.font(.subheadline)
                     }
                     if model.backups.isEmpty {
-                        ContentUnavailableView("暂无备份", systemImage: "externaldrive", description: Text("创建备份后会显示在这里。"))
-                            .frame(maxWidth: .infinity)
+                        VStack(spacing: 8) {
+                            Image(systemName: "externaldrive").font(.largeTitle).foregroundStyle(.secondary)
+                            Text("暂无备份").font(.subheadline.weight(.medium))
+                            Text("创建备份后会显示在这里。").font(.caption).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
                     } else {
                         ForEach(model.backups) { item in
                             Button { model.selectedBackupID = item.id } label: {
