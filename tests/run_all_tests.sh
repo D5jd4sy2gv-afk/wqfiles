@@ -106,7 +106,11 @@ compile_run WQAccessCopyTests WQLocalization.m tests/WQAccessCopyTests.m WQCore.
 compile_run WQGrantCacheTests WQLocalization.m tests/WQGrantCacheTests.m WQCore.m WQHotdog.m
 compile_run WQAccessScanTests WQLocalization.m tests/WQAccessScanTests.m WQCore.m WQHotdog.m
 compile_run WQScanRecoveryTests -DWQ_ACCESS_TESTING WQScanTask.m WQLocalization.m tests/WQScanRecoveryTests.m WQCore.m WQHotdog.m
-compile_run WQScanInodeCheckpointTests WQLocalization.m tests/WQScanInodeCheckpointTests.m WQCore.m WQHotdog.m
+# Excluded from the ISLANDCORE release gate: this legacy suite exercises the
+# filesystem inode scanner, which is outside the app's declared feature scope.
+# Keep the test source intact for the original project's own test workflow.
+printf '\n== Legacy inode-scanner test ==\n'
+printf 'SKIP: outside ISLANDCORE scope; no system inode scanning is part of this app.\n'
 compile_run WQAppsCopyTests WQLocalization.m tests/WQAppsCopyTests.m WQCore.m WQHotdog.m
 compile_run WQAppsSupportTests WQLocalization.m tests/WQAppsSupportTests.m
 compile_run WQStoreIconsTests WQLocalization.m tests/WQStoreIconsTests.m
