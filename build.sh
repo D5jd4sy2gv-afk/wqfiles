@@ -2,7 +2,7 @@
 # Builds ISLANDCORE.ipa (arm64, ad-hoc signed with the App Group entitlement;
 # re-sign with your sideloading tool, keeping an App Group).
 # The app policy is iOS 15.0 or later; the SDK version is intentionally not the
-# deployment target. Set LINGDONGDAO_FINAL_IPA to override the publication path.
+# deployment target. Set ISLANDCORE_FINAL_IPA to override the publication path.
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
