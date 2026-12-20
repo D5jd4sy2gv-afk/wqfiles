@@ -19,6 +19,15 @@ jobs:
         with:
           ref: island-app-rework
 
+      - name: Verify release scope and source revision
+        run: |
+          echo "Building commit: $(git rev-parse HEAD)"
+          if grep -q 'compile_run WQScanInodeCheckpointTests' tests/run_all_tests.sh; then
+            echo "::error::Legacy inode-scanner test is still in the ISLANDCORE release gate."
+            exit 1
+          fi
+          grep -A 2 'Legacy inode-scanner test' tests/run_all_tests.sh
+
       - name: Show Xcode and SDK
         run: |
           xcodebuild -version
