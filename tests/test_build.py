@@ -47,9 +47,11 @@ if [ "$1" = "--sdk" ] && [ "$3" = "swiftc" ]; then
         if [ "$previous" = "-emit-const-values-path" ]; then constants=$argument; fi
         previous=$argument
     done
-    test -n "$output" && test -n "$constants"
+    # WQShortcuts.swift emits App Intents constants; IslandDashboard.swift
+    # is a regular Swift compilation and intentionally has no constants file.
+    test -n "$output"
     printf 'fixture object\n' > "$output"
-    printf '[]\n' > "$constants"
+    if [ -n "$constants" ]; then printf '[]\n' > "$constants"; fi
     exit 0
 fi
 if [ "$1" = "appintentsmetadataprocessor" ]; then
