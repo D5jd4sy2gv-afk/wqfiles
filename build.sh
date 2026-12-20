@@ -175,7 +175,9 @@ check_shortcut_actions "$APP"
 # App icon with the iOS 18+ dark and tinted variants (issue #47): a catalog
 # built from icons/ and compiled by actool into Assets.car plus the classic
 # PNGs; its CFBundleIcons replace the plain PNG list in Info.plist.
-# Generate ISLANDCORE branding at build time so the legacy WQ artwork is never packaged.\nswift "$ROOT/icons/src/make_islandcore_icon.swift" "$ROOT/icons"\nICON_CATALOG="$OUT/Icons.xcassets"
+# Generate ISLANDCORE branding at build time so the legacy WQ artwork is never packaged.
+swift "$ROOT/icons/src/make_islandcore_icon.swift" "$ROOT/icons"
+ICON_CATALOG="$OUT/Icons.xcassets"
 mkdir -p "$ICON_CATALOG/AppIcon.appiconset"
 cp icons/AppIcon1024.png icons/AppIcon1024-dark.png icons/AppIcon1024-tinted.png "$ICON_CATALOG/AppIcon.appiconset/"
 cat > "$ICON_CATALOG/Contents.json" <<'JSON'
