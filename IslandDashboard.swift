@@ -243,6 +243,15 @@ private final class IslandDashboardModel: ObservableObject {
         }
     }
 
+    var previewCapsuleWidth: CGFloat {
+        switch selectedProfile {
+        case .current: return 132
+        case .iphone14Pro, .iphone14ProMax: return 126
+        case .iphone16Pro, .iphone16ProMax: return 132
+        case .iphoneAir: return 124
+        }
+    }
+
     func checkLocalAccess() {
         let folder = FileManager.default.temporaryDirectory
         let file = folder.appendingPathComponent("islandcore-check-\(UUID().uuidString)")
@@ -323,6 +332,7 @@ private final class IslandDashboardModel: ObservableObject {
 struct IslandDashboardView: View {
     @StateObject private var model = IslandDashboardModel()
     @State private var selectedPage = 0
+    @State private var previewExpanded = false
     private let accent = Color(red: 0.48, green: 0.30, blue: 0.95)
 
     var body: some View {
@@ -371,6 +381,7 @@ struct IslandDashboardView: View {
                 header("设备与布局", subtitle: "设备信息 · 布局方案 · 本地访问检测")
                 deviceCard
                 layoutCard
+                islandPreviewCard
                 accessCard
             }
             .padding(16)
@@ -498,6 +509,83 @@ struct IslandDashboardView: View {
             .buttonStyle(.plain)
             Text("此选择只保存为 ISLANDCORE 内的布局方案，不会修改系统显示配置。")
                 .font(.caption).foregroundStyle(.secondary)
+        }
+        .islandCard()
+    }
+
+    private var islandPreviewCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                sectionTitle("满血灵动岛预览", icon: "capsule")
+                Spacer()
+                Text("交互演示").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(red: 0.025, green: 0.035, blue: 0.10), Color(red: 0.10, green: 0.035, blue: 0.20)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("9:41").font(.system(size: 11, weight: .semibold, design: .rounded))
+                        Spacer()
+                        Image(systemName: "cellularbars")
+                        Image(systemName: "wifi")
+                        Image(systemName: "battery.100")
+                    }
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .padding(.horizontal, 18)
+                    .padding(.top, 13)
+                    Spacer().frame(height: 12)
+                    Button {
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) { previewExpanded.toggle() }
+                    } label: {
+                        HStack(spacing: 10) {
+                            if previewExpanded {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8).fill(Color.purple.gradient)
+                                    Image(systemName: "music.note").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                                }.frame(width: 28, height: 28)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("正在播放").font(.system(size: 10, weight: .semibold))
+                                    Text("ISLANDCORE · 灵动岛演示").font(.system(size: 9)).foregroundStyle(.white.opacity(0.65))
+                                }
+                                Spacer(minLength: 4)
+                                HStack(spacing: 12) {
+                                    Image(systemName: "backward.fill")
+                                    Image(systemName: "pause.fill")
+                                    Image(systemName: "forward.fill")
+                                }.font(.system(size: 11, weight: .semibold))
+                            } else {
+                                Circle().fill(Color.green).frame(width: 7, height: 7)
+                                Text("正在播放").font(.system(size: 10, weight: .semibold))
+                                Spacer(minLength: 3)
+                                Image(systemName: "waveform").font(.system(size: 13, weight: .medium)).foregroundStyle(Color.green)
+                            }
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, previewExpanded ? 13 : 14)
+                        .frame(width: previewExpanded ? 282 : model.previewCapsuleWidth, height: previewExpanded ? 62 : 35)
+                        .background(Color.black, in: Capsule())
+                        .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 1))
+                        .shadow(color: Color.blue.opacity(0.28), radius: 12, y: 3)
+                    }.buttonStyle(.plain)
+                    Spacer()
+                    Text(previewExpanded ? "点按胶囊可收起" : "点按胶囊可展开")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .padding(.bottom, 12)
+                }
+            }
+            .frame(height: 156)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            Text("当前预览：\(model.selectedProfile.rawValue)。点击黑色胶囊体验展开与收起；这是应用内模拟，不会改变 iOS 状态栏或其他应用。")
+                .font(.caption).foregroundStyle(.secondary)
+            Button {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) { previewExpanded.toggle() }
+            } label: {
+                Label(previewExpanded ? "收起灵动岛" : "展开灵动岛", systemImage: previewExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                    .frame(maxWidth: .infinity)
+            }.buttonStyle(.bordered)
         }
         .islandCard()
     }
