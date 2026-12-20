@@ -197,6 +197,7 @@ class StagedBuildTests(unittest.TestCase):
         fake_sdk.mkdir()
         for name, content in {
             "xcrun": FAKE_XCRUN,
+            "swift": '#!/bin/sh\nset -eu\nout="$2"\nfor name in AppIcon1024.png AppIcon1024-dark.png AppIcon1024-tinted.png; do printf "fixture ISLANDCORE icon\\n" > "$out/$name"; done\n',
             "codesign": FAKE_CODESIGN,
             "zip": FAKE_ZIP,
             "unzip": FAKE_UNZIP,
