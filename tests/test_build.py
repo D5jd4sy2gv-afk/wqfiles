@@ -219,14 +219,14 @@ class StagedBuildTests(unittest.TestCase):
             for name in ("AppIcon1024.png", "AppIcon1024-dark.png", "AppIcon1024-tinted.png"):
                 (project / "icons" / name).write_bytes(b"fixture icon")
             environment = self._fake_environment(root)
-            environment.pop("WQFILES_FINAL_IPA", None)
+            environment.pop("ISLANDCORE_FINAL_IPA", None)
             result = subprocess.run(
                 [str(project / "build.sh")], cwd=project, env=environment,
                 text=True, capture_output=True, check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertTrue((project / "WQFiles.ipa").is_file())
-            self.assertFalse((root / "WQFiles.ipa").exists())
+            self.assertTrue((project / "ISLANDCORE.ipa").is_file())
+            self.assertFalse((root / "ISLANDCORE.ipa").exists())
 
     def _project_copy(self, root: Path, runner: str | None, executable: bool = True) -> Path:
         project = root / "project"
@@ -250,7 +250,7 @@ class StagedBuildTests(unittest.TestCase):
         root = Path(directory.name)
         project = self._project_copy(root, runner, executable)
         environment = self._fake_environment(root)
-        environment.pop("WQFILES_FINAL_IPA", None)
+        environment.pop("ISLANDCORE_FINAL_IPA", None)
         if skip:
             environment["WQ_SKIP_PREFLIGHT"] = "1"
         else:
@@ -268,25 +268,25 @@ class StagedBuildTests(unittest.TestCase):
         result, project, marker = self._run_preflight_case(None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("preflight runner missing", result.stderr)
-        self.assertFalse((project / "WQFiles.ipa").exists())
+        self.assertFalse((project / "ISLANDCORE.ipa").exists())
 
     def test_non_executable_preflight_runner_still_runs(self):
         result, project, marker = self._run_preflight_case(self.MARKER_RUNNER, executable=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(marker.exists(), "non-executable runner was skipped")
-        self.assertTrue((project / "WQFiles.ipa").is_file())
+        self.assertTrue((project / "ISLANDCORE.ipa").is_file())
 
     def test_executable_preflight_runner_runs(self):
         result, project, marker = self._run_preflight_case(self.MARKER_RUNNER)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(marker.exists())
-        self.assertTrue((project / "WQFiles.ipa").is_file())
+        self.assertTrue((project / "ISLANDCORE.ipa").is_file())
 
     def test_failing_preflight_runner_blocks_build(self):
         result, project, marker = self._run_preflight_case('#!/usr/bin/env bash\nexit 3\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("preflight failed", result.stderr)
-        self.assertFalse((project / "WQFiles.ipa").exists())
+        self.assertFalse((project / "ISLANDCORE.ipa").exists())
 
     def test_explicit_skip_bypasses_preflight_with_warning(self):
         for runner in (None, self.MARKER_RUNNER):
@@ -295,17 +295,17 @@ class StagedBuildTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertFalse(marker.exists())
                 self.assertIn("preflight SKIPPED", result.stderr)
-                self.assertTrue((project / "WQFiles.ipa").is_file())
+                self.assertTrue((project / "ISLANDCORE.ipa").is_file())
 
     def test_compiles_for_the_info_plist_minimum_os(self):
         # Executable policy check: the deployment target build.sh actually
         # passes to clang must equal the documented 15.0 and Info.plist.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "out" / "WQFiles.ipa"
+            final = root / "out" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             environment["FAKE_CLANG_ARGS"] = str(root / "clang-args")
             result = subprocess.run(
                 [str(BUILD)], cwd=ROOT, env=environment,
@@ -322,11 +322,11 @@ class StagedBuildTests(unittest.TestCase):
     def test_success_publishes_only_a_validated_zip(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "release" / "WQFiles.ipa"
+            final = root / "release" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             final.write_bytes(b"previous release")
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             result = subprocess.run(
                 [str(BUILD)], cwd=ROOT, env=environment,
                 text=True, capture_output=True, check=False,
@@ -350,12 +350,12 @@ class StagedBuildTests(unittest.TestCase):
     def test_zip_failure_preserves_existing_final_ipa_and_cleans_siblings(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "release" / "WQFiles.ipa"
+            final = root / "release" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             original = b"previous release bytes"
             final.write_bytes(original)
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             environment["FAKE_ZIP_FAIL"] = "1"
             result = subprocess.run(
                 [str(BUILD)], cwd=ROOT, env=environment,
@@ -363,18 +363,18 @@ class StagedBuildTests(unittest.TestCase):
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(final.read_bytes(), original)
-            self.assertEqual(list(final.parent.glob(".WQFiles.ipa.*")), [])
+            self.assertEqual(list(final.parent.glob(".ISLANDCORE.ipa.*")), [])
             self.assertEqual(list(final.parent.glob(".WQFiles-build.*")), [])
 
     def test_missing_signed_app_group_preserves_existing_final_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "release" / "WQFiles.ipa"
+            final = root / "release" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             original = b"previous release bytes"
             final.write_bytes(original)
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             environment["FAKE_DROP_GROUP"] = "1"
             result = subprocess.run(
                 [str(BUILD)], cwd=ROOT, env=environment,
@@ -386,10 +386,10 @@ class StagedBuildTests(unittest.TestCase):
     def _build_with(self, variable):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "release" / "WQFiles.ipa"
+            final = root / "release" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             environment[variable] = "1"
             result = subprocess.run(
                 [str(BUILD)], cwd=ROOT, env=environment,
@@ -400,10 +400,10 @@ class StagedBuildTests(unittest.TestCase):
     def _build_sdk_case(self, **variables):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            final = root / "release" / "WQFiles.ipa"
+            final = root / "release" / "ISLANDCORE.ipa"
             final.parent.mkdir()
             environment = self._fake_environment(root)
-            environment["WQFILES_FINAL_IPA"] = str(final)
+            environment["ISLANDCORE_FINAL_IPA"] = str(final)
             environment["FAKE_VTOOL_LOG"] = str(root / "vtool.log")
             environment.update(variables)
             result = subprocess.run(
